@@ -1,74 +1,187 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>İyiki Varsın</title>
-<style>
-  body {
-    margin: 0;
-    padding: 0;
-    background: linear-gradient(to bottom, #ffe5f0, #ffb3c6);
-    font-family: 'Arial', sans-serif;
-    overflow-x: hidden;
-    height: 100vh;
-    position: relative;
-  }
-  .heart {
-    position: absolute;
-    color: red;
-    pointer-events: none;
-    animation: fall linear infinite;
-  }
-  @keyframes fall {
-    0% { transform: translateY(-50px) rotate(0deg); }
-    100% { transform: translateY(100vh) rotate(360deg); }
-  }
-  .main-heart {
-    font-size: 350px;
-    color: #ff0000;
-    text-align: center;
-    margin-top: 20vh;
-    animation: beat 1s infinite;
-    text-shadow: 0 0 10px #ff5c5c;
-    position: relative;
-    display: block;
-  }
-  @keyframes beat {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.2); }
-  }
-  .love-text {
-    text-align: center;
-    font-size: 36px;
-    color: #c70039;
-    text-shadow: 0 0 8px #ff5c5c;
-    margin-top: 20px;
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canım Ablama Sürpriz</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            background: linear-gradient(135deg, #fff5f5 0%, #fed7e2 100%);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Giriş Paneli */
+        #auth-ui {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(255, 105, 180, 0.2);
+            transition: 0.5s;
+            max-width: 350px;
+            width: 90%;
+            position: relative;
+        }
+
+        /* Hata durumunda sallanma animasyonu */
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .envelope-icon {
+            font-size: 80px;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+        input {
+            padding: 12px;
+            width: 80%;
+            border: 2px solid #fbb6ce;
+            border-radius: 15px;
+            outline: none;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            background: #d53f8c;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        #error-msg {
+            color: #e53e3e;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            height: 20px; /* Yer tutması için */
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        /* Mesaj İçeriği */
+        #secret-content {
+            display: none;
+            background: #ffffff;
+            width: 90%;
+            max-width: 550px;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            background-image: radial-gradient(#fed7e2 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 2px solid #fbb6ce;
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        h2 { font-family: 'Dancing Script', cursive; color: #b83280; font-size: 2.5rem; text-align: center; }
+        .long-message { color: #4a5568; line-height: 1.8; white-space: pre-line; border-top: 1px solid #fed7e2; padding-top: 20px; }
+        .signature { font-family: 'Dancing Script', cursive; font-size: 1.8rem; color: #d53f8c; text-align: right; margin-top: 30px; }
+    </style>
 </head>
 <body>
 
-<div class="main-heart">❤️</div>
-<div class="love-text">Seni Seviyorum</div>
+    <div id="auth-ui">
+        <div class="envelope-icon">✉️</div>
+        <h3>Canım Ablama...</h3>
+        <p style="color: #718096; font-size: 0.9rem;">Mektubu açmak için şifreyi gir:</p>
+        <input type="text" id="password" placeholder="Şifre nedir?">
+        <div id="error-msg">Ablam olduğuna emin misin? 😊</div>
+        <button onclick="checkPassword()">Mektubu Oku ❤️</button>
+    </div>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const numHearts = 30;
-    const bodyHeight = window.innerHeight;
+    <div id="secret-content">
+        <h2>Canım Ablam, ✨</h2>
+        <div class="long-message">
+            Bazen sana bunu yeterince söyleyemiyorum ama iyi ki varsın. Hayatımda senin gibi birinin olması gerçekten büyük bir şans. Ne zaman zor bir an yaşasam, bilmesen bile varlığın bana güç veriyor. Sen sadece ablam değil, aynı zamanda yol göstericim, sırdaşım ve en güvenli limanımsın.
 
-    for (let i = 0; i < numHearts; i++) {
-      const heart = document.createElement('div');
-      heart.className = 'heart';
-      heart.textContent = '❤️';
-      heart.style.left = Math.random() * 100 + 'vw';
-      heart.style.top = Math.random() * -bodyHeight + 'px';
-      heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
-      heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
-      document.body.appendChild(heart);
-    }
-  });
-</script>
+            Gülüşün evin havasını değiştiriyor, konuşman içimi rahatlatıyor. Küçükken belki fark etmiyordum ama büyüdükçe senin kıymetini daha iyi anlıyorum. Sabırla beni dinlemen, bazen kızsan bile arkamda durman… Bunların hepsi benim için çok değerli.
 
+            Sen güçlü birisin. Hem kalbi güzel hem de içi tertemiz birisin. Hayatta ne yaparsan yap, nereye gidersen git, bil ki seni seven ve seninle gurur duyan bir kardeşin var. Her zaman yanında olacağım.
+
+            İyi ki benim ablam olmuşsun. Seni çok seviyorum.
+        </div>
+        <div class="signature">Kardeşin 💖</div>
+    </div>
+
+    <script>
+        function checkPassword() {
+            const passInput = document.getElementById('password');
+            const errorMsg = document.getElementById('error-msg');
+            const authUi = document.getElementById('auth-ui');
+            
+            // Şifre Kontrolü
+            if (passInput.value.toLowerCase() === "ponçik") {
+                authUi.style.display = 'none';
+                document.getElementById('secret-content').style.display = 'block';
+                fireworks();
+            } else {
+                // Hata durumu: Sallanma ve nazik mesaj
+                authUi.classList.add('shake');
+                errorMsg.style.opacity = '1';
+                
+                // Animasyonu tekrar edebilmesi için sınıfa süre sonunda kaldırıyoruz
+                setTimeout(() => {
+                    authUi.classList.remove('shake');
+                }, 500);
+            }
+        }
+
+        function fireworks() {
+            var duration = 8 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff4d6d', '#ffffff']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff4d6d', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+    </script>
 </body>
 </html>
